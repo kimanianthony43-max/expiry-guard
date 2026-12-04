@@ -78,7 +78,9 @@ textarea{min-height:70px}
 <div class="dd"><button class="ddbtn" id="emBtn" onclick="toggle('emList',event)">Month ▼</button><div class="ddlist" id="emList"></div></div>
 <div class="dd"><button class="ddbtn" id="eyBtn" onclick="toggle('eyList',event)">Year ▼</button><div class="ddlist" id="eyList"></div></div></div>
 <div class="sub" id="eSel">Selected Expiry: not set yet</div>
-<label>BARCODE / SKU</label><input id="sku" placeholder="e.g. 193950861" value=""><button type="button" onclick="scanBarcode()" style="background:#0B3D2E;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:bold;width:100%;margin-top:8px">Scan Barcode</button><div class="small" style="color:#444">Tap Scan - point camera at barcode - SKU fills automatically. If not supported, type SKU by hand.</div><div id="scanBox" style="display:none;margin-top:8px"><video id="scanVideo" autoplay playsinline style="width:100%;border-radius:10px"></video><button type="button" onclick="stopScan()" style="background:#ef4444;color:#fff;border:0;padding:10px;border-radius:10px;width:100%;margin-top:6px">Stop Scan</button></div>
+<label>BARCODE / SKU</label><input id="sku" placeholder="e.g. 193950861" value=""><input type="file" id="barcodePhoto" accept="image/*" capture="environment" onchange="handleBarcodePhoto(event)" style="display:none">
+<button type="button" onclick="document.getElementById('barcodePhoto').click()" style="background:#0B3D2E;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:bold;width:100%;margin-top:8px">📷 Take Photo of Barcode - 1 Tap</button>
+<div id="barcodeResult" class="small" style="color:#111;margin-top:6px"></div><div class="small" style="color:#444">1 Tap - take a photo of the barcode - app reads the numbers for you. If it cannot read, just type the numbers printed under the bars.</div><div id="scanBox" style="display:none;margin-top:8px"><video id="scanVideo" autoplay playsinline style="width:100%;border-radius:10px"></video><button type="button" onclick="stopScan()" style="background:#ef4444;color:#fff;border:0;padding:10px;border-radius:10px;width:100%;margin-top:6px">Stop Scan</button></div>
 <label>QUANTITY</label><input id="qty" type="number" value="1">
 <label>NOTES</label><textarea id="notes" placeholder="Shelf, storage, batch..."></textarea>
 <label>STORE LOCATION</label><input id="storeLoc" placeholder="e.g. Jeddah - Al Salam Branch">
@@ -304,17 +306,21 @@ function exportDumpLog(){
  let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Dump-Log-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
 }
 let scanStream=null;
-async function scanBarcode(){
- let box=document.getElementById('scanBox'); box.style.display='block';
- if(!('BarcodeDetector' in window)){ alert('This phone does not support live barcode scan in Chrome. Type the SKU by hand.'); box.style.display='none'; return; }
+async function handleBarcodePhoto(e){
+ let f=e.target.files[0]; if(!f) return;
+ document.getElementById('barcodeResult').textContent='Reading barcode photo... please wait.';
  try{
-  let det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39']});
-  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-  let v=document.getElementById('scanVideo'); v.srcObject=scanStream; await v.play();
-  let loop=async function(){ if(!scanStream) return; try{ let codes=await det.detect(v); if(codes.length){ document.getElementById('sku').value=codes[0].rawValue; alert('Scanned: '+codes[0].rawValue); stopScan(); return; } }catch(e){} setTimeout(loop,300); }; loop();
- }catch(e){ alert('Camera blocked. Allow camera, or type SKU by hand.'); box.style.display='none'; }
+  let bmp=await createImageBitmap(f);
+  if(!('BarcodeDetector' in window)){ document.getElementById('barcodeResult').textContent='This phone cannot auto-read barcodes. Look at the photo - type the numbers printed UNDER the bars into SKU.'; return; }
+  let det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});
+  let codes=await det.detect(bmp);
+  if(codes.length){ document.getElementById('sku').value=codes[0].rawValue; document.getElementById('barcodeResult').textContent='Done! SKU filled: '+codes[0].rawValue; alert('Scanned: '+codes[0].rawValue); }
+  else { document.getElementById('barcodeResult').textContent='Could not read this photo. Try again closer, flat, no glare - or type the numbers under the bars by hand.'; alert('Could not read barcode in this photo. Try again closer and flat, no glare - or type the numbers under the bars.'); }
+ }catch(err){ document.getElementById('barcodeResult').textContent='Could not read. Type the numbers under the bars by hand.'; }
+ e.target.value='';
 }
-function stopScan(){ if(scanStream){ scanStream.getTracks().forEach(function(t){t.stop();}); scanStream=null; } document.getElementById('scanBox').style.display='none'; }
+function scanBarcode(){ document.getElementById('barcodePhoto').click(); }
+function stopScan(){ document.getElementById('scanBox').style.display='none'; }
 function render(){
 
  let q=(document.getElementById('search').value||'').toLowerCase();
