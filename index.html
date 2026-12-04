@@ -78,7 +78,7 @@ textarea{min-height:70px}
 <div class="dd"><button class="ddbtn" id="emBtn" onclick="toggle('emList',event)">Month ▼</button><div class="ddlist" id="emList"></div></div>
 <div class="dd"><button class="ddbtn" id="eyBtn" onclick="toggle('eyList',event)">Year ▼</button><div class="ddlist" id="eyList"></div></div></div>
 <div class="sub" id="eSel">Selected Expiry: not set yet</div>
-<label>BARCODE / SKU</label><input id="sku" placeholder="e.g. 193950861" value="">
+<label>BARCODE / SKU</label><input id="sku" placeholder="e.g. 193950861" value=""><button type="button" onclick="scanBarcode()" style="background:#0B3D2E;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:bold;width:100%;margin-top:8px">Scan Barcode</button><div class="small" style="color:#444">Tap Scan - point camera at barcode - SKU fills automatically. If not supported, type SKU by hand.</div><div id="scanBox" style="display:none;margin-top:8px"><video id="scanVideo" autoplay playsinline style="width:100%;border-radius:10px"></video><button type="button" onclick="stopScan()" style="background:#ef4444;color:#fff;border:0;padding:10px;border-radius:10px;width:100%;margin-top:6px">Stop Scan</button></div>
 <label>QUANTITY</label><input id="qty" type="number" value="1">
 <label>NOTES</label><textarea id="notes" placeholder="Shelf, storage, batch..."></textarea>
 <label>STORE LOCATION</label><input id="storeLoc" placeholder="e.g. Jeddah - Al Salam Branch">
@@ -94,14 +94,31 @@ textarea{min-height:70px}
 <img id="photoPreview" style="display:none;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px">
 <button type="button" onclick="clearPhoto()" id="clearPhotoBtn" style="background:#444;color:#fff;border:0;padding:8px 12px;border-radius:8px;margin-top:6px;display:none">❌ Remove Photo</button>
 </div>
+<label>🔄 RETURNABLE OR NON-RETURNABLE? (RTC)</label><div class="dd"><button class="ddbtn" id="rtcBtn" onclick="toggle('rtcList',event)">Returnable — Can return to vendor ▼</button><div class="ddlist" id="rtcList"></div></div>
+<div class="small" style="color:#444">Non-Returnable = RTC (Reduce To Clear). Uses your RTC photo table. Returnable uses normal Shelf Life Rule only.</div>
 <button class="save" onclick="saveItem()">💾 Save Item</button>
-<div class="sub" style="margin-top:10px">SUPERMARKET STANDARD RULE: 3yr = remove 60 days before • 2yr = 45 days before • 1yr = 30 days before • 6mo = 14 days before • Fresh/Bakery = 2 days before • Daily Fresh = 1 day before.</div>
+<div style="background:#fff;color:#111;border-radius:12px;padding:12px;margin-top:12px;border:2px solid #f59e0b">
+<b style="color:#111">🏷️ RTC — NON-RETURNABLE ITEMS (Reduce To Clear)</b>
+<div class="small" style="color:#444">Only for Non-Returnable items. Returnable items do NOT use RTC.</div>
+<table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:8px;color:#111">
+<tr style="background:#0B3D2E;color:#fff"><th style="padding:6px;text-align:left">Total Shelf Life</th><th style="padding:6px;text-align:left">Check</th><th style="padding:6px;text-align:left">Remove / Start RTC</th><th style="padding:6px;text-align:left">RTC 50%</th><th style="padding:6px;text-align:left">Dump</th></tr>
+<tr><td style="padding:6px;border-bottom:1px solid #ddd">&gt; 1 year</td><td style="padding:6px;border-bottom:1px solid #ddd">90 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">45 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">45 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">2 days before</td></tr>
+<tr><td style="padding:6px;border-bottom:1px solid #ddd">&gt; 6 mo to 1 year</td><td style="padding:6px;border-bottom:1px solid #ddd">60 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">30 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">30 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">2 days before</td></tr>
+<tr><td style="padding:6px;border-bottom:1px solid #ddd">&gt; 2 to 6 months</td><td style="padding:6px;border-bottom:1px solid #ddd">30 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">15 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">15 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">1 day before</td></tr>
+<tr><td style="padding:6px;border-bottom:1px solid #ddd">&gt; 1 to 2 months</td><td style="padding:6px;border-bottom:1px solid #ddd">Daily check</td><td style="padding:6px;border-bottom:1px solid #ddd">7 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">7 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">1 day before @ 11:00 PM</td></tr>
+<tr><td style="padding:6px;border-bottom:1px solid #ddd">&gt; 7 days to 1 month</td><td style="padding:6px;border-bottom:1px solid #ddd">Daily check</td><td style="padding:6px;border-bottom:1px solid #ddd">3 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">3 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">1 day before @ 11:00 PM</td></tr>
+<tr><td style="padding:6px;border-bottom:1px solid #ddd">4 to 7 days</td><td style="padding:6px;border-bottom:1px solid #ddd">Daily check</td><td style="padding:6px;border-bottom:1px solid #ddd">2 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">2 days before</td><td style="padding:6px;border-bottom:1px solid #ddd">1 day before @ 11:00 PM</td></tr>
+<tr><td style="padding:6px">1 to 3 days</td><td style="padding:6px">Daily check</td><td style="padding:6px">1 day before</td><td style="padding:6px">1 day before</td><td style="padding:6px">1 day before @ 11:00 PM</td></tr>
+</table>
+<div class="small" style="color:#444">Long life (&gt;2 months): after 7 days on RTC 50%, review — if under 50% sold, Store Manager decides further discount. Short life: Manager discount N/A.</div>
+</div>
+
 
 
 
 <div style="background:#fff;color:#111;border-radius:12px;padding:12px;margin-top:12px;border:2px solid #f59e0b">
 <b>⏰ REMIND ME BEFORE EXPIRY</b>
-<div class="small" style="color:#444">This app reminds you BEFORE expiry - not on expiry day. Remove-by is BEFORE expiry. Example: Bakery item expires 23 Nov, Supermarket Standard Rule removes it by 21 Nov (2 days before). Long-life item expiring in 2 years is removed 45 days before.</div>
+<div class="small" style="color:#444">This app reminds you BEFORE expiry - not on expiry day. Remove-by is BEFORE expiry. Example: Bakery item expires 23 Nov, Rule removes it by 21 Nov (2 days before). Long-life item expiring in 2 years is removed 45 days before.</div>
 <div style="display:flex;gap:8px;margin-top:8px">
 <button type="button" onclick="showReminders(7)" style="flex:1;background:#f59e0b;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:bold">Due in 7 days</button>
 <button type="button" onclick="showReminders(14)" style="flex:1;background:#111;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:bold">Due in 14 days</button>
@@ -122,9 +139,34 @@ textarea{min-height:70px}
 <b>📏 SHELF LIFE RULE - Tap to pick</b>
 <div class="dd" style="margin-top:8px"><button class="ddbtn" id="ruleBtn" onclick="toggle('ruleList',event)" style="background:#fff;color:#111">Auto (from dates) ▼</button><div class="ddlist" id="ruleList"></div></div>
 <div id="ruleDisplay" style="margin-top:8px;font-size:15px">Pick Production + Expiry dates - the rule will show here.</div>
-<div class="small" style="color:#444;margin-top:6px">SUPERMARKET STANDARD RULE: 3 years = Remove 60 days before &nbsp;|&nbsp; 2 years = Remove 45 days before &nbsp;|&nbsp; 1 year = Remove 30 days before &nbsp;|&nbsp; 6 months = Remove 14 days before &nbsp;|&nbsp; Fresh / Bakery / Dairy = Remove 2 days before &nbsp;|&nbsp; Daily Fresh = Remove 1 day before before</div>
+<div class="small" style="color:#444;margin-top:6px">RULE: 3 years = Remove 60 days before &nbsp;|&nbsp; 2 years = Remove 45 days before &nbsp;|&nbsp; 1 year = Remove 30 days before &nbsp;|&nbsp; 6 months = Remove 14 days before &nbsp;|&nbsp; Fresh / Bakery / Dairy = Remove 2 days before &nbsp;|&nbsp; Daily Fresh = Remove 1 day before before</div>
 </div>
 <div class="sub" style="display:none"> Example: Bakery 7 days life → remove 2 days before. Canned 2 years life → remove 45 days before.</div>
+</div>
+<div class="card" style="border:2px solid #0B3D2E">
+<h3 style="margin:0">Today's Dashboard</h3>
+<div id="dashBox" style="background:#fff;color:#111;border-radius:12px;padding:12px;font-weight:700;margin-top:8px">Loading...</div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+<button type="button" onclick="dashFilter('Expired')" style="flex:1;background:#ef4444;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:bold">Expired</button>
+<button type="button" onclick="dashFilter('RTC 50% Now')" style="flex:1;background:#f59e0b;color:#111;border:0;padding:10px;border-radius:10px;font-weight:bold">RTC 50% Now</button>
+<button type="button" onclick="dashFilter('RTC — Dump Today / Tomorrow')" style="flex:1;background:#111;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:bold">Dump Today</button>
+<button type="button" onclick="dashFilter('All')" style="flex:1;background:#22c55e;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:bold">Show All</button>
+</div></div>
+<div class="card" style="border:2px solid #f59e0b">
+<h3 style="margin:0">RTC 7-Day Review - How much sold?</h3>
+<p class="sub">When an item has been on RTC 50% for 7 days, it appears here. Count what is LEFT on shelf - app calculates sold % for you. No POS needed.</p>
+<div id="rtcReviewBox" style="background:#fff;color:#111;border-radius:12px;padding:12px;margin-top:8px">No RTC reviews due yet.</div>
+</div>
+<div class="card" style="border:2px solid #ef4444">
+<h3 style="margin:0">Dump Log - Proof you dumped it</h3>
+<p class="sub">When you dump, tap Dump in the item card, enter qty dumped + photo. It saves here as proof.</p>
+<div id="dumpLogBox" style="background:#fff;color:#111;border-radius:12px;padding:12px;margin-top:8px">No dumps yet.</div>
+<button type="button" onclick="exportDumpLog()" style="background:#ef4444;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:bold;margin-top:8px;width:100%">Export Dump Log CSV</button>
+</div>
+<div class="card" style="border:2px solid #0B3D2E">
+<h3 style="margin:0">Vendor Score - Who sends short-life stock?</h3>
+<p class="sub">No letter, no report - just counts. Expired + Dumped per vendor.</p>
+<div id="vendorBox" style="background:#fff;color:#111;border-radius:12px;padding:12px;margin-top:8px">No data yet.</div>
 </div>
 <div class="card"><h3 style="margin:0">Saved Items (<span id="count">0</span>)</h3>
 <label>SEARCH</label><input id="search" placeholder="Search product, supplier, SKU..." oninput="render()">
@@ -140,16 +182,18 @@ let cats=['Dairy','Frozen','Grocery','Poultry','Bakery','Fish','Deli','Produce',
 function fill(id,arr,fn){let el=document.getElementById(id);el.innerHTML='';arr.forEach(v=>{let b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=function(e){e.stopPropagation();fn(v);closeAll();};el.appendChild(b);});}
 function setup(){
  fill('catList',cats,v=>{S.cat=v;document.getElementById('catBtn').textContent=v+' ▼';});
- fill('ruleList',['Auto - Supermarket Standard Rule (from dates)','3-Year Rule - Remove 60 days before','2-Year Rule - Remove 45 days before','1-Year Rule - Remove 30 days before','6-Month Rule - Remove 14 days before','Fresh / Bakery - Remove 2 days before','Daily Fresh - Remove 1 day before','Custom - Pick days'],v=>{ if(v.indexOf('3-Year')===0){S.rule='60days';} else if(v.indexOf('Fresh')===0){S.rule='2days';} else if(v.indexOf('Daily Fresh')===0){S.rule='1day';} else if(v.indexOf('6-Month')===0){S.rule='14days';} else if(v.indexOf('1-Year')===0){S.rule='30days';} else if(v.indexOf('2-Year')===0){S.rule='45days';} else if(v.indexOf('Custom')===0){let n=prompt('How many days before expiry to remove? e.g. 7'); if(n){S.rule='custom'; S.customLead=parseInt(n)||7; v='Custom - Remove '+S.customLead+' days before';} else {return;}} else {S.rule='auto';} document.getElementById('ruleBtn').textContent=v+' ▼'; });
+ fill('ruleList',['Auto - Rule (from dates)','3-Year Rule - Remove 60 days before','2-Year Rule - Remove 45 days before','1-Year Rule - Remove 30 days before','6-Month Rule - Remove 14 days before','Fresh / Bakery - Remove 2 days before','Daily Fresh - Remove 1 day before','Custom - Pick days'],v=>{ if(v.indexOf('3-Year')===0){S.rule='60days';} else if(v.indexOf('Fresh')===0){S.rule='2days';} else if(v.indexOf('Daily Fresh')===0){S.rule='1day';} else if(v.indexOf('6-Month')===0){S.rule='14days';} else if(v.indexOf('1-Year')===0){S.rule='30days';} else if(v.indexOf('2-Year')===0){S.rule='45days';} else if(v.indexOf('Custom')===0){let n=prompt('How many days before expiry to remove? e.g. 7'); if(n){S.rule='custom'; S.customLead=parseInt(n)||7; v='Custom - Remove '+S.customLead+' days before';} else {return;}} else {S.rule='auto';} document.getElementById('ruleBtn').textContent=v+' ▼'; });
  fill('pdList',Array.from({length:31},(_,i)=>String(i+1)),v=>{S.pd=v;document.getElementById('pdBtn').textContent=v+' ▼';upd();});
  fill('pmList',months,v=>{S.pm=v;document.getElementById('pmBtn').textContent=v+' ▼';upd();});
  fill('pyList',['2024','2025','2026','2027','2028','2029','2030','2031','2032'],v=>{S.py=v;document.getElementById('pyBtn').textContent=v+' ▼';upd();});
  fill('edList',Array.from({length:31},(_,i)=>String(i+1)),v=>{S.ed=v;document.getElementById('edBtn').textContent=v+' ▼';upd();});
  fill('emList',months,v=>{S.em=v;document.getElementById('emBtn').textContent=v+' ▼';upd();});
  fill('eyList',['2024','2025','2026','2027','2028','2029','2030','2031','2032'],v=>{S.ey=v;document.getElementById('eyBtn').textContent=v+' ▼';upd();});
- fill('stList',['All','Safe','Near Expire','Remove Now','Expired','Remove in 60 days','Remove in 45 days','Remove in 30 days','Remove in 14 days','Remove in 7 days','Remove in 2 days','Remove in 1 day','Due Today / Remove Today'],v=>{S.st=v;document.getElementById('stBtn').textContent=v+' ▼';render();});
+ fill('stList',['All','Safe','Near Expire','Remove Now','Expired','Remove in 60 days','Remove in 45 days','Remove in 30 days','Remove in 14 days','Remove in 7 days','Remove in 2 days','Remove in 1 day','Due Today / Remove Today','RTC — Non-Returnable Only','RTC 50% Now','RTC — Dump Today / Tomorrow'],v=>{S.st=v;document.getElementById('stBtn').textContent=v+' ▼';render();});
+ fill('rtcList',['Returnable — Can return to vendor','Non-Returnable — RTC (Reduce To Clear)'],v=>{S.rtc=v.indexOf('Non-Returnable')>-1?'Non-Returnable':'Returnable';document.getElementById('rtcBtn').textContent=v+' ▼';});
  fill('fcList',['All'].concat(cats),v=>{S.fc=v;document.getElementById('fcBtn').textContent=v+' ▼';render();});
  // Pre-fill JUMBO test dates
+ S.rtc='Returnable';
  S.pd='16';S.pm='November';S.py='2026';S.ed='23';S.em='November';S.ey='2026';
  document.getElementById('pdBtn').textContent='16 ▼';document.getElementById('pmBtn').textContent='November ▼';document.getElementById('pyBtn').textContent='2026 ▼';
  document.getElementById('edBtn').textContent='23 ▼';document.getElementById('emBtn').textContent='November ▼';document.getElementById('eyBtn').textContent='2026 ▼';
@@ -162,6 +206,26 @@ function upd(){document.getElementById('pSel').textContent='Selected Production:
 function showErr(m){let e=document.getElementById('err');e.style.display='block';e.textContent='⚠️ '+m;document.getElementById('ok').style.display='none';window.scrollTo(0,0);}
 function showOk(m){let e=document.getElementById('ok');e.style.display='block';e.textContent=m;document.getElementById('err').style.display='none';}
 function parse(d,m,y){return new Date(y,months.indexOf(m),parseInt(d));}
+
+function fmtD(d){return d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();}
+function getRTC(life, exp){
+  let b, check, removal, rtc50, dump;
+  if(life>365){b='> 1 year'; check=90; removal=45; rtc50=45; dump=2;}
+  else if(life>180){b='> 6 months to 1 year'; check=60; removal=30; rtc50=30; dump=2;}
+  else if(life>60){b='> 2 to 6 months'; check=30; removal=15; rtc50=15; dump=1;}
+  else if(life>30){b='> 1 to 2 months'; check=0; removal=7; rtc50=7; dump=1;}
+  else if(life>7){b='> 7 days to 1 month'; check=0; removal=3; rtc50=3; dump=1;}
+  else if(life>=4){b='4 to 7 days'; check=0; removal=2; rtc50=2; dump=1;}
+  else{b='1 to 3 days'; check=0; removal=1; rtc50=1; dump=1;}
+  function minus(days){let d=new Date(exp); d.setDate(d.getDate()-days); return d;}
+  let dumpNote = (life<=60) ? ' @ 11:00 PM' : '';
+  return {bracket:b, checkDays:check, removalDays:removal, rtc50Days:rtc50, dumpDays:dump,
+    checkStr: check===0?'Daily Expiry Check':fmtD(minus(check))+' ('+check+' days before)',
+    removalStr: fmtD(minus(removal))+' ('+removal+' days before)',
+    rtc50Str: fmtD(minus(rtc50))+' ('+rtc50+' days before) — RTC 50% START',
+    dumpStr: fmtD(minus(dump))+' ('+dump+' day(s) before) — DUMP / REMOVE TO CLEAR'+dumpNote,
+    checkDate: check===0?exp:minus(check), removalDate:minus(removal), rtc50Date:minus(rtc50), dumpDate:minus(dump)};
+}
 function saveItem(){
  let name=document.getElementById('pname').value.trim();
  if(!name) return showErr('Please type Product Name');
@@ -175,22 +239,117 @@ function saveItem(){
  let today=new Date(); today.setHours(0,0,0,0);
  let days=Math.round((exp-today)/86400000);
  let status=days<0?'Expired':(new Date()>=rem?'Remove Now':(days<=30?'Near Expire':'Safe'));
- let it={name:name,sup:document.getElementById('sup').value,phone:document.getElementById('phone').value,alertName:document.getElementById('alertName')?.value||'',alertPhone:document.getElementById('alertPhone')?.value||'',storeLoc:document.getElementById('storeLoc')?.value||'',region:document.getElementById('region')?.value||'',cat:S.cat,prod:S.pd+' '+S.pm+' '+S.py,exp:S.ed+' '+S.em+' '+S.ey,sku:document.getElementById('sku').value,qty:document.getElementById('qty').value,loc:document.getElementById('itemLocation')?.value||'',store:document.getElementById('storeName')?.value||'',officer:document.getElementById('officerName')?.value||'',photo:window.CUR_PHOTO||'',notes:document.getElementById('notes').value,rem:rem.getDate()+' '+months[rem.getMonth()]+' '+rem.getFullYear(),days:days,status:status,lead:lead,life:life,rule:ruleName};
+ let rtcType=S.rtc||'Returnable';
+ let rtc=null;
+ if(rtcType==='Non-Returnable'){
+   let r = getRTC(life, exp);
+   rtc=r;
+ }
+ let it={name:name,rtcType:rtcType,rtcBracket:rtc?rtc.bracket:'',rtcCheck:rtc?rtc.checkStr:'',rtcRemoval:rtc?rtc.removalStr:'',rtc50:rtc?rtc.rtc50Str:'',rtcDump:rtc?rtc.dumpStr:'',rtcDumpDays:rtc?rtc.dumpDays:0,rtcDumpDate:rtc?rtc.dumpDate.toISOString():'',rtc50Date:rtc?rtc.rtc50Date.toISOString():'',sup:document.getElementById('sup').value,phone:document.getElementById('phone').value,alertName:document.getElementById('alertName')?.value||'',alertPhone:document.getElementById('alertPhone')?.value||'',storeLoc:document.getElementById('storeLoc')?.value||'',region:document.getElementById('region')?.value||'',cat:S.cat,prod:S.pd+' '+S.pm+' '+S.py,exp:S.ed+' '+S.em+' '+S.ey,sku:document.getElementById('sku').value,qty:document.getElementById('qty').value,loc:document.getElementById('itemLocation')?.value||'',store:document.getElementById('storeName')?.value||'',officer:document.getElementById('officerName')?.value||'',photo:window.CUR_PHOTO||'',notes:document.getElementById('notes').value,rem:rem.getDate()+' '+months[rem.getMonth()]+' '+rem.getFullYear(),days:days,status:status,lead:lead,life:life,rule:ruleName};
  items.unshift(it); localStorage.setItem('eg_items',JSON.stringify(items));
  window.CUR_PHOTO=''; var _pp=document.getElementById('photoPreview'); if(_pp){_pp.style.display='none';_pp.src='';} var _cp=document.getElementById('clearPhotoBtn'); if(_cp)_cp.style.display='none'; ['photoCam','photoFile'].forEach(function(id){var el=document.getElementById(id); if(el) el.value='';});
  showOk('✓ Saved: '+name+' - Remove by '+it.rem+' - Status: '+status);
  render();
 }
 function clearFilters(){document.getElementById('search').value='';S.st='All';S.fc='All';document.getElementById('stBtn').textContent='All ▼';document.getElementById('fcBtn').textContent='All ▼';render();}
+
+function dashFilter(f){ S.st=f==='All'?'All':f; let b=document.getElementById('stBtn'); if(b) b.textContent=f+' ▼'; render(); let el=document.getElementById('list'); if(el) el.scrollIntoView({behavior:'smooth'}); }
+function updateDashboard(){
+ let all=JSON.parse(localStorage.getItem('eg_items')||'[]');
+ let exp=all.filter(function(i){return i.status==='Expired';}).length;
+ let rtc50=all.filter(function(i){return i.rtcType==='Non-Returnable' && i.rtc50Date && new Date()>=new Date(i.rtc50Date);}).length;
+ let dump=all.filter(function(i){ if(i.rtcType!=='Non-Returnable'||!i.rtcDumpDate) return false; let td=new Date();td.setHours(0,0,0,0);let diff=Math.round((new Date(i.rtcDumpDate)-td)/86400000);return diff>=0&&diff<=1; }).length;
+ let el=document.getElementById('dashBox');
+ if(el) el.innerHTML='Today: '+exp+' Expired | '+rtc50+' on RTC 50% | '+dump+' to Dump Today/Tomorrow | Total items: '+all.length;
+ let v={};
+ all.forEach(function(i){ let k=i.sup||'No supplier'; if(!v[k]) v[k]={exp:0,dump:0,total:0}; v[k].total++; if(i.status==='Expired') v[k].exp++; });
+ let dumps=JSON.parse(localStorage.getItem('eg_dumpLog')||'[]');
+ dumps.forEach(function(d){ let k=d.sup||'No supplier'; if(!v[k]) v[k]={exp:0,dump:0,total:0}; v[k].dump++; });
+ let vb=document.getElementById('vendorBox');
+ if(vb){ let keys=Object.keys(v).sort(function(a,b){return (v[b].exp+v[b].dump)-(v[a].exp+v[a].dump);}); vb.innerHTML=keys.length?keys.map(function(k){return '<div style="padding:6px 0;border-bottom:1px solid #eee"><b>'+k+'</b> - Expired: '+v[k].exp+' | Dumped: '+v[k].dump+' | Total: '+v[k].total+'</div>';}).join(''):'No data yet.'; }
+ let db=document.getElementById('dumpLogBox');
+ if(db){ db.innerHTML=dumps.length?dumps.slice().reverse().map(function(d){return '<div style="padding:6px 0;border-bottom:1px solid #eee"><b>'+d.name+'</b> (SKU '+d.sku+') - Dumped '+d.qty+' pcs on '+d.date+' by '+(d.who||'-')+' - '+(d.reason||'')+'</div>';}).join(''):'No dumps yet.'; }
+ let rb=document.getElementById('rtcReviewBox');
+ if(rb){
+  let due=all.filter(function(i){ return i.rtcType==='Non-Returnable' && i.rtc50Date && !i.rtcReviewed && (new Date()-new Date(i.rtc50Date))>=7*86400000; });
+  if(!due.length) rb.innerHTML='No RTC reviews due yet. Reviews appear 7 days after RTC 50% starts.';
+  else rb.innerHTML=due.map(function(i){ let idx=all.indexOf(i); return '<div style="padding:8px 0;border-bottom:1px solid #eee"><b>'+i.name+'</b> (SKU '+i.sku+') - RTC 50% started '+(i.rtc50||'')+'<br>Qty at RTC start: '+(i.qty||'?')+' pcs<br><label>How many pcs LEFT on shelf now?</label><input type="number" id="left_'+idx+'" placeholder="e.g. 8" style="background:#fff;color:#111"><button type="button" onclick="doRTCReview('+idx+')" style="background:#f59e0b;color:#111;border:0;padding:10px;border-radius:10px;font-weight:bold;margin-top:6px;width:100%">Calculate Sold %</button><div id="reviewRes_'+idx+'" class="small" style="color:#111;margin-top:4px"></div></div>'; }).join('');
+ }
+}
+function doRTCReview(idx){
+ let all=JSON.parse(localStorage.getItem('eg_items')||'[]'); let i=all[idx]; if(!i) return;
+ let left=parseInt(document.getElementById('left_'+idx).value); if(isNaN(left)){ alert('Type how many pcs are LEFT on shelf now.'); return; }
+ let start=parseInt(i.qty)||0; if(!start){ alert('Start qty missing.'); return; }
+ let sold=start-left; let pct=Math.round((sold/start)*100); if(pct<0) pct=0; if(pct>100) pct=100;
+ let advice=pct>=50?('Sold '+pct+'% - Good. KEEP RTC 50%.'):('Only '+pct+'% sold (under 50%) - MANAGER DECIDES: Drop to RTC 30% or Dump. Dump: '+(i.rtcDump||''));
+ document.getElementById('reviewRes_'+idx).innerHTML='<b>Sold: '+sold+' / '+start+' = '+pct+'%</b><br>'+advice+'<br><button type="button" onclick="saveRTCReview('+idx+','+pct+')" style="background:#22c55e;color:#fff;border:0;padding:8px 12px;border-radius:8px;margin-top:6px">Save Review</button>';
+}
+function saveRTCReview(idx,pct){
+ let all=JSON.parse(localStorage.getItem('eg_items')||'[]'); all[idx].rtcReviewed=true; all[idx].rtcSoldPct=pct; all[idx].rtcReviewDate=new Date().toISOString().slice(0,10);
+ localStorage.setItem('eg_items',JSON.stringify(all)); items=all; alert('RTC Review saved: '+pct+'% sold.'); updateDashboard(); render();
+}
+function doDump(idx){
+ let all=JSON.parse(localStorage.getItem('eg_items')||'[]'); let i=all[idx]; if(!i) return;
+ let q=prompt('How many pcs are you DUMPING for '+i.name+'? (Qty was '+(i.qty||'?')+')', i.qty||'1'); if(!q) return;
+ let who=prompt('Your name (who dumped)?', i.officer||''); if(who===null) return;
+ let reason=prompt('Reason / note?', 'Expired / RTC unsold'); if(reason===null) return;
+ let logs=JSON.parse(localStorage.getItem('eg_dumpLog')||'[]'); logs.push({name:i.name,sku:i.sku,sup:i.sup,qty:q,who:who,reason:reason,date:new Date().toLocaleString()});
+ localStorage.setItem('eg_dumpLog',JSON.stringify(logs));
+ if(confirm('Remove this item from Saved Items now? OK = Remove, Cancel = Keep.')){ all.splice(idx,1); localStorage.setItem('eg_items',JSON.stringify(all)); items=all; }
+ alert('Dump saved to Dump Log as proof.'); updateDashboard(); render();
+}
+function exportDumpLog(){
+ let logs=JSON.parse(localStorage.getItem('eg_dumpLog')||'[]'); if(!logs.length){alert('No dumps yet.');return;}
+ let csv='Product,SKU,Supplier,Qty Dumped,Who,Reason,Date\n'; logs.forEach(function(d){ csv+='"'+d.name+'","'+d.sku+'","'+d.sup+'","'+d.qty+'","'+d.who+'","'+d.reason+'","'+d.date+'"\n'; });
+ let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Dump-Log-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+}
+let scanStream=null;
+async function scanBarcode(){
+ let box=document.getElementById('scanBox'); box.style.display='block';
+ if(!('BarcodeDetector' in window)){ alert('This phone does not support live barcode scan in Chrome. Type the SKU by hand.'); box.style.display='none'; return; }
+ try{
+  let det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39']});
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  let v=document.getElementById('scanVideo'); v.srcObject=scanStream; await v.play();
+  let loop=async function(){ if(!scanStream) return; try{ let codes=await det.detect(v); if(codes.length){ document.getElementById('sku').value=codes[0].rawValue; alert('Scanned: '+codes[0].rawValue); stopScan(); return; } }catch(e){} setTimeout(loop,300); }; loop();
+ }catch(e){ alert('Camera blocked. Allow camera, or type SKU by hand.'); box.style.display='none'; }
+}
+function stopScan(){ if(scanStream){ scanStream.getTracks().forEach(function(t){t.stop();}); scanStream=null; } document.getElementById('scanBox').style.display='none'; }
 function render(){
+
  let q=(document.getElementById('search').value||'').toLowerCase();
- let f=items.filter(i=>{if(q && !(i.name+' '+i.sup+' '+i.sku+' '+i.cat).toLowerCase().includes(q)) return false; if(S.st!=='All'){if(S.st.indexOf('Remove in ')===0){let n=parseInt(S.st.replace(/[^0-9]/g,''));let remD=new Date(i.rem);let today=new Date();today.setHours(0,0,0,0);let diff=Math.round((remD-today)/86400000);if(!(diff>=0&&diff<=n)) return false;}else if(S.st==='Due Today / Remove Today'){let remD=new Date(i.rem);let today=new Date();today.setHours(0,0,0,0);if(Math.round((remD-today)/86400000)!==0) return false;}else if(i.status!==S.st) return false;} if(S.fc!=='All'&&i.cat!==S.fc) return false; return true;});
+ let f=items.filter(function(i){
+  if(q && !(i.name+' '+i.sup+' '+i.sku+' '+i.cat).toLowerCase().includes(q)) return false;
+  if(S.st!=='All'){
+   if(S.st.indexOf('Remove in ')===0){let n=parseInt(S.st.replace(/[^0-9]/g,''));let remD=new Date(i.rem);let today=new Date();today.setHours(0,0,0,0);let diff=Math.round((remD-today)/86400000);if(!(diff>=0&&diff<=n)) return false;}
+   else if(S.st==='Due Today / Remove Today'){let remD=new Date(i.rem);let today=new Date();today.setHours(0,0,0,0);if(Math.round((remD-today)/86400000)!==0) return false;}
+   else if(S.st==='RTC — Non-Returnable Only'){ if(i.rtcType!=='Non-Returnable') return false; }
+   else if(S.st==='RTC 50% Now'){ if(!(i.rtcType==='Non-Returnable' && i.rtc50Date && new Date()>=new Date(i.rtc50Date))) return false; }
+   else if(S.st==='RTC — Dump Today / Tomorrow'){ if(!(i.rtcType==='Non-Returnable' && i.rtcDumpDate && (function(){let td=new Date();td.setHours(0,0,0,0);let diff=Math.round((new Date(i.rtcDumpDate)-td)/86400000);return diff>=0&&diff<=1;})())) return false; }
+   else if(i.status!==S.st) return false;
+  }
+  if(S.fc!=='All'&&i.cat!==S.fc) return false;
+  return true;
+ });
  document.getElementById('count').textContent=items.length;
- let h=''; if(!items.length) h='<p class="small">No items saved yet - fill the form above and tap Save Item. JUMBO is pre-filled for you.</p>';
- f.forEach((i,idx)=>{let cls=i.status==='Remove Now'||i.status==='Expired'?'red':i.status==='Near Expire'?'amber':'green';
- let msg=encodeURIComponent('Expiry Alert: '+i.name+' (SKU '+i.sku+') from Supplier '+i.sup+' expires on '+i.exp+'. Please remove from shelf by '+i.rem+'. Category: '+i.cat+'.');
- let alertNum=i.alertPhone||i.phone||'';let wa=alertNum?('https://wa.me/'+alertNum.replace(/[^0-9]/g,'')+'?text='+msg):'';
- h+='<div class="item">'+(i.photo?'<img src="'+i.photo+'" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-bottom:8px">':'')+'<b>'+i.name+'</b <span class="badge '+cls+'">'+i.status+'</span><div class="small">SKU: '+i.sku+' | Supplier: '+i.sup+' | WhatsApp (vendor): '+(i.phone||'-')+' | 🔔 Alert to: '+(i.alertName||'')+' '+(i.alertPhone||'-')+'<br>Category: '+i.cat+' | Qty: '+i.qty+'<br>Production: '+i.prod+' | Expiry: '+i.exp+'<br><b>Remove by: '+i.rem+'</b> | Location: '+(i.loc||'-')+' | Shelf life: '+i.life+' days | Shelf Life Rule: '+(i.rule||'Auto')+' | Lead: '+i.lead+' days | Days left: '+i.days+'</div>'+(wa?'<a href="'+wa+'" target="_blank"><button class="btn wa">Send WhatsApp Alert</button></a>':'<span class="small">Add WhatsApp number to alert</span>')+'<button class="btn" onclick="delItem('+items.indexOf(i)+')">Delete</button></div>';});
+ let h='';
+ if(!items.length) h='<p class="small">No items saved yet - fill the form above and tap Save Item.</p>';
+ f.forEach(function(i,idx){
+  let cls=i.status==='Remove Now'||i.status==='Expired'?'red':i.status==='Near Expire'?'amber':'green';
+  let msg=encodeURIComponent('Expiry Alert: '+i.name+' (SKU '+i.sku+') from Supplier '+i.sup+' expires on '+i.exp+'. Please remove from shelf by '+i.rem+'. Category: '+i.cat+'.');
+  let alertNum=i.alertPhone||i.phone||'';
+  let wa=alertNum?('https://wa.me/'+alertNum.replace(/[^0-9]/g,'')+'?text='+msg):'';
+  let rtcTxt='Returnable - No RTC';
+  if(i.rtcType==='Non-Returnable'){
+   rtcTxt='RTC NON-RETURNABLE ('+(i.rtcBracket||'')+') | Check: '+(i.rtcCheck||'-')+' | Remove/Start RTC: '+(i.rtcRemoval||'-')+' | RTC 50%: '+(i.rtc50||'-')+' | Dump: '+(i.rtcDump||'-');
+  }
+  let rtcNote='';
+  if(i.rtcType==='Non-Returnable' && i.rtc50Date && !i.rtcReviewed){ rtcNote='RTC Review due 7 days after RTC 50% - see RTC Review box above.'; }
+  let photoHtml=i.photo?'<img src="'+i.photo+'" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-bottom:8px">':'';
+  let waHtml=wa?'<a href="'+wa+'" target="_blank"><button class="btn wa">Send WhatsApp Alert</button></a>':'<span class="small">Add WhatsApp number to alert</span>';
+  h+='<div class="item">'+photoHtml+'<b>'+i.name+'</b> <span class="badge '+cls+'">'+i.status+'</span><div class="small">SKU: '+i.sku+' | Supplier: '+i.sup+' | WhatsApp: '+(i.phone||'-')+' | Alert to: '+(i.alertName||'')+' '+(i.alertPhone||'-')+'<br>Category: '+i.cat+' | Qty: '+i.qty+'<br>Production: '+i.prod+' | Expiry: '+i.exp+'<br><b>Remove by: '+i.rem+'</b><br>'+rtcTxt+'<br>Location: '+(i.loc||'-')+' | Shelf life: '+i.life+' days | Rule: '+(i.rule||'Auto')+' | Lead: '+i.lead+' days | Days left: '+i.days+'</div>'+(rtcNote?'<div class="small" style="color:#f59e0b;margin-top:6px">'+rtcNote+'</div>':'')+waHtml+'<button class="btn" onclick="delItem('+items.indexOf(i)+')">Delete</button><button class="btn" style="background:#ef4444;color:#fff" onclick="doDump('+items.indexOf(i)+')">Dump / Log Dump</button></div>';
+ });
+ try{updateDashboard();}catch(e){}
  document.getElementById('list').innerHTML=h||'<p class="small">No items match these filters. Tap Clear All Filters.</p>';
 }
 function delItem(i){items.splice(i,1);localStorage.setItem('eg_items',JSON.stringify(items));render();}
@@ -249,7 +408,7 @@ function exportBackup(){
 }
 function exportCSV(){
  let items=JSON.parse(localStorage.getItem('eg_items')||'[]');
- let csv='Product,SKU,Supplier,WhatsApp,Category,Production,Expiry,Remove By,Quantity,Status,Days Left\n';
+ let csv='Product,SKU,Supplier,WhatsApp,Category,Production,Expiry,Remove By,Quantity,Status,Days Left,RTC Type,RTC Bracket,RTC Check,Remove Start RTC,RTC 50%,RTC Dump\n';
  items.forEach(i=>{csv+='"'+i.name+'","'+i.sku+'","'+i.sup+'","'+i.phone+'","'+i.cat+'","'+i.prod+'","'+i.exp+'","'+i.rem+'","'+i.qty+'","'+i.status+'","'+i.days+'"\n';});
  let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ExpiryGuard-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
  document.getElementById('backupMsg').textContent='✓ CSV exported: '+items.length+' items. Opens in Excel / Sheets.';
